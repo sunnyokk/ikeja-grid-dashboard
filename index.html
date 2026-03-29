@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GridMind — Ikeja Electric Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-block">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-name">GRIDMIND</div>
+      <div class="logo-sub">IKEJA ELECTRIC PLC</div>
+    </div>
+  </div>
+
+  <nav class="nav-links">
+    <a href="#" class="nav-item active" data-section="overview">
+      <span class="nav-icon">◈</span> Overview
+    </a>
+    <a href="#" class="nav-item" data-section="grid">
+      <span class="nav-icon">⌁</span> Grid Load
+    </a>
+    <a href="#" class="nav-item" data-section="outage">
+      <span class="nav-icon">△</span> Outage Map
+    </a>
+    <a href="#" class="nav-item" data-section="revenue">
+      <span class="nav-icon">◎</span> Revenue
+    </a>
+    <a href="#" class="nav-item" data-section="atcc">
+      <span class="nav-icon">⊘</span> ATC&amp;C Loss
+    </a>
+  </nav>
+
+  <div class="sidebar-status">
+    <div class="status-dot live"></div>
+    <span>LIVE DATA STREAM</span>
+    <div class="last-update" id="lastUpdate">—</div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-badge">
+      <div class="user-avatar">SO</div>
+      <div>
+        <div class="user-name">Dr. Sunny Okonkwo</div>
+        <div class="user-role">Head, Data Analytics</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="pageTitle">OPERATIONAL OVERVIEW</div>
+      <div class="page-date" id="pageDate">—</div>
+    </div>
+    <div class="topbar-right">
+      <div class="alert-badge" id="alertBadge">
+        <span class="alert-count">3</span> ACTIVE ALERTS
+      </div>
+      <div class="period-select">
+        <button class="period-btn active">TODAY</button>
+        <button class="period-btn">7D</button>
+        <button class="period-btn">30D</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- OVERVIEW SECTION -->
+  <section class="section active" id="section-overview">
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card" style="--accent:#8B1A2E">
+        <div class="kpi-label">SYSTEM LOAD</div>
+        <div class="kpi-value" id="kpiLoad">—</div>
+        <div class="kpi-unit">MW</div>
+        <div class="kpi-trend up" id="kpiLoadTrend">↑ 4.2%</div>
+        <div class="kpi-spark" id="sparkLoad"></div>
+      </div>
+      <div class="kpi-card" style="--accent:#C41E3A">
+        <div class="kpi-label">ACTIVE FEEDERS</div>
+        <div class="kpi-value" id="kpiFeeders">—</div>
+        <div class="kpi-unit">of 74</div>
+        <div class="kpi-trend down" id="kpiFeedTrend">↓ 2 offline</div>
+        <div class="kpi-spark" id="sparkFeeders"></div>
+      </div>
+      <div class="kpi-card" style="--accent:#A0212F">
+        <div class="kpi-label">DAILY REVENUE</div>
+        <div class="kpi-value" id="kpiRevenue">—</div>
+        <div class="kpi-unit">₦ Million</div>
+        <div class="kpi-trend up" id="kpiRevTrend">↑ 7.8%</div>
+        <div class="kpi-spark" id="sparkRevenue"></div>
+      </div>
+      <div class="kpi-card" style="--accent:#6B1422">
+        <div class="kpi-label">ATC&amp;C LOSS</div>
+        <div class="kpi-value" id="kpiLoss">—</div>
+        <div class="kpi-unit">%</div>
+        <div class="kpi-trend down" id="kpiLossTrend">↓ 0.3% vs target</div>
+        <div class="kpi-spark" id="sparkLoss"></div>
+      </div>
+      <div class="kpi-card" style="--accent:#4A0E1A">
+        <div class="kpi-label">OUTAGES ACTIVE</div>
+        <div class="kpi-value" id="kpiOutages">—</div>
+        <div class="kpi-unit">incidents</div>
+        <div class="kpi-trend neutral" id="kpiOutTrend">≡ 3 critical</div>
+        <div class="kpi-spark" id="sparkOutages"></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <!-- LOAD CURVE -->
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <div class="chart-title">24H SYSTEM LOAD CURVE <span class="chart-tag">MW</span></div>
+          <div class="chart-legend">
+            <span class="leg-dot" style="background:#C41E3A"></span>Actual
+            <span class="leg-dot" style="background:#ffffff55"></span>Forecast
+          </div>
+        </div>
+        <canvas id="loadChart" height="180"></canvas>
+      </div>
+
+      <!-- DISTRICT BREAKDOWN -->
+      <div class="chart-card narrow">
+        <div class="chart-header">
+          <div class="chart-title">LOAD BY DISTRICT</div>
+        </div>
+        <canvas id="districtChart" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+      <!-- OUTAGE TABLE -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="chart-title">LIVE OUTAGE INCIDENTS</div>
+          <span class="view-all">VIEW ALL →</span>
+        </div>
+        <table class="data-table" id="outageTable">
+          <thead>
+            <tr>
+              <th>FEEDER</th>
+              <th>DISTRICT</th>
+              <th>TYPE</th>
+              <th>DURATION</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="outageBody"></tbody>
+        </table>
+      </div>
+
+      <!-- REVENUE DONUT -->
+      <div class="chart-card mini-donut">
+        <div class="chart-header">
+          <div class="chart-title">REVENUE SPLIT</div>
+        </div>
+        <canvas id="revenueDonut" height="160"></canvas>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+
+      <!-- ATCC GAUGE -->
+      <div class="chart-card mini-gauge">
+        <div class="chart-header">
+          <div class="chart-title">ATC&amp;C LOSS GAUGE</div>
+        </div>
+        <div class="gauge-wrap">
+          <canvas id="atccGauge" height="160"></canvas>
+          <div class="gauge-center">
+            <div class="gauge-val" id="gaugeVal">—%</div>
+            <div class="gauge-label">vs 15% target</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- GRID LOAD SECTION -->
+  <section class="section" id="section-grid">
+    <div class="section-hero">
+      <div class="hero-title">GRID LOAD &amp; DEMAND MONITORING</div>
+      <div class="hero-sub">Real-time megawatt tracking across all 11kV injection substations</div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><div class="chart-title">HOURLY LOAD — 7 DAY HEATMAP</div></div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="heatmap-labels" id="heatmapLabels"></div>
+      </div>
+      <div class="chart-card narrow">
+        <div class="chart-header"><div class="chart-title">PEAK vs OFF-PEAK</div></div>
+        <canvas id="peakChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card full">
+        <div class="chart-header"><div class="chart-title">SUBSTATION LOAD RANKING (MW)</div></div>
+        <canvas id="substationChart" height="160"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTAGE SECTION -->
+  <section class="section" id="section-outage">
+    <div class="section-hero">
+      <div class="hero-title">OUTAGE DETECTION &amp; FAULT MAPPING</div>
+      <div class="hero-sub">Feeder-level fault intelligence across Ikeja, Oshodi, Apapa, and Lekki districts</div>
+    </div>
+    <div class="outage-stats">
+      <div class="ostat-card critical"><div class="ostat-val" id="oCritical">3</div><div class="ostat-label">CRITICAL</div></div>
+      <div class="ostat-card major"><div class="ostat-val" id="oMajor">7</div><div class="ostat-label">MAJOR</div></div>
+      <div class="ostat-card minor"><div class="ostat-val" id="oMinor">12</div><div class="ostat-label">MINOR</div></div>
+      <div class="ostat-card restored"><div class="ostat-val" id="oRestored">41</div><div class="ostat-label">RESTORED TODAY</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><div class="chart-title">FAULT FREQUENCY BY FEEDER</div></div>
+        <canvas id="faultChart" height="200"></canvas>
+      </div>
+      <div class="chart-card narrow">
+        <div class="chart-header"><div class="chart-title">OUTAGE CAUSE ANALYSIS</div></div>
+        <canvas id="causeChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="bottom-row">
+      <div class="table-card full">
+        <div class="table-header">
+          <div class="chart-title">FULL INCIDENT LOG</div>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>INCIDENT ID</th><th>FEEDER</th><th>DISTRICT</th><th>CAUSE</th><th>START</th><th>AFFECTED (KVA)</th><th>STATUS</th></tr></thead>
+          <tbody id="incidentBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVENUE SECTION -->
+  <section class="section" id="section-revenue">
+    <div class="section-hero">
+      <div class="hero-title">REVENUE &amp; BILLING ANALYTICS</div>
+      <div class="hero-sub">Collection performance, billing efficiency, and customer segment breakdown</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card" style="--accent:#8B1A2E"><div class="kpi-label">MTD REVENUE</div><div class="kpi-value">₦4.82B</div><div class="kpi-unit">billion</div><div class="kpi-trend up">↑ 12.4% vs LM</div></div>
+      <div class="kpi-card" style="--accent:#C41E3A"><div class="kpi-label">COLLECTION RATE</div><div class="kpi-value">78.3</div><div class="kpi-unit">%</div><div class="kpi-trend up">↑ 2.1%</div></div>
+      <div class="kpi-card" style="--accent:#A0212F"><div class="kpi-label">BILLED ENERGY</div><div class="kpi-value">312</div><div class="kpi-unit">GWh</div><div class="kpi-trend neutral">≡ on target</div></div>
+      <div class="kpi-card" style="--accent:#6B1422"><div class="kpi-label">UNBILLED LOSS</div><div class="kpi-value">₦821M</div><div class="kpi-unit">estimated</div><div class="kpi-trend down">↓ target: ₦600M</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><div class="chart-title">MONTHLY REVENUE TREND (₦ Billion)</div></div>
+        <canvas id="revTrendChart" height="200"></canvas>
+      </div>
+      <div class="chart-card narrow">
+        <div class="chart-header"><div class="chart-title">CUSTOMER SEGMENT REVENUE</div></div>
+        <canvas id="segmentChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card full">
+        <div class="chart-header"><div class="chart-title">COLLECTION EFFICIENCY BY DISTRICT (%)</div></div>
+        <canvas id="collectionChart" height="140"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATCC SECTION -->
+  <section class="section" id="section-atcc">
+    <div class="section-hero">
+      <div class="hero-title">ATC&amp;C LOSS INTELLIGENCE</div>
+      <div class="hero-sub">Aggregate Technical, Commercial and Collection loss — feeder and district decomposition</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card" style="--accent:#8B1A2E"><div class="kpi-label">OVERALL ATC&amp;C</div><div class="kpi-value">18.6</div><div class="kpi-unit">%</div><div class="kpi-trend down">↓ 1.2% vs last month</div></div>
+      <div class="kpi-card" style="--accent:#C41E3A"><div class="kpi-label">TECHNICAL LOSS</div><div class="kpi-value">7.4</div><div class="kpi-unit">%</div><div class="kpi-trend up">↑ 0.4%</div></div>
+      <div class="kpi-card" style="--accent:#A0212F"><div class="kpi-label">COMMERCIAL LOSS</div><div class="kpi-value">6.8</div><div class="kpi-unit">%</div><div class="kpi-trend down">↓ 0.9%</div></div>
+      <div class="kpi-card" style="--accent:#6B1422"><div class="kpi-label">COLLECTION LOSS</div><div class="kpi-value">4.4</div><div class="kpi-unit">%</div><div class="kpi-trend down">↓ 0.7%</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><div class="chart-title">ATC&amp;C TREND — 12 MONTHS (%)</div></div>
+        <canvas id="atccTrendChart" height="200"></canvas>
+      </div>
+      <div class="chart-card narrow">
+        <div class="chart-header"><div class="chart-title">LOSS COMPONENT SPLIT</div></div>
+        <canvas id="lossComponentChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card full">
+        <div class="chart-header"><div class="chart-title">ATC&amp;C LOSS BY DISTRICT vs TARGET (%)</div></div>
+        <canvas id="districtLossChart" height="140"></canvas>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
